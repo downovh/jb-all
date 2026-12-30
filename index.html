@@ -1,468 +1,441 @@
 <!doctype html>
-<html lang="en" manifest="lfsec.appcache">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05050a">
+  <meta name="theme-color" content="#0a0308">
   <title>LFSEC v2.0 | PS4 9.00–14.05</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; }
-    body {
-      min-height: 100vh;
-      color: #eef1ff;
+    :root{
+      --red:#e63946;
+      --red-deep:#a4161a;
+      --green:#2a9d5c;
+      --green-deep:#16643a;
+      --gold:#f4c95d;
+      --gold-deep:#b8862a;
+      --snow:#eef6ff;
+      --ink:#140a10;
+      --cream:#fff4e6;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{min-height:100%;}
+    body{
+      min-height:100vh;
+      color:var(--cream);
+      background:#0a0308;
+      font-family:Nunito,Arial,sans-serif;
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      overflow-x:hidden;
+      position:relative;
+    }
+    /* Fondo: cielo nocturno + luces colgantes + nieve */
+    .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+    .bg::before{
+      content:"";position:absolute;inset:0;
       background:
-        radial-gradient(circle at 18% 8%, rgba(120,60,255,.18), transparent 55%),
-        radial-gradient(circle at 82% 92%, rgba(0,200,255,.14), transparent 55%),
-        linear-gradient(160deg, #05050a 0%, #0a0714 45%, #04060c 100%);
-      background-attachment: fixed;
-      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
+        radial-gradient(ellipse at 50% -10%, rgba(244,201,93,.22), transparent 55%),
+        radial-gradient(circle at 15% 20%, rgba(230,57,70,.16), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(42,157,92,.16), transparent 45%),
+        linear-gradient(180deg,#120616 0%,#0a0308 60%,#050104 100%);
     }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(140,120,255,.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(140,120,255,.05) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
-      -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+    /* Guirnalda de bombillas */
+    .lights{position:absolute;top:0;left:0;right:0;height:90px;}
+    .wire{
+      position:absolute;top:22px;left:-2%;right:-2%;height:60px;
+      border-bottom:2px solid rgba(244,201,93,.35);
+      border-radius:0 0 50% 50%/0 0 100% 100%;
     }
-    header, main, footer { position: relative; z-index: 1; }
-
-    header {
-      min-height: 60px;
-      padding: 12px 18px 11px;
-      border-bottom: 1px solid rgba(124,124,255,.28);
-      background: rgba(8,8,16,.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      font-size: clamp(21px, 3vw, 29px);
-      font-weight: 800;
-      letter-spacing: .08em;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr auto;
-      align-items: center;
-      gap: 12px;
+    .bulbs{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:space-around;}
+    .bulb{
+      width:11px;height:11px;border-radius:50%;
+      background:var(--gold);
+      box-shadow:0 0 10px 3px rgba(244,201,93,.75);
+      animation:blink 2.4s infinite ease-in-out;
     }
-    .brand {
-      background: linear-gradient(90deg, #ffffff, #9d8bff 55%, #4fd8ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: 0 0 22px rgba(120,90,255,.35);
+    .bulb:nth-child(2n){background:var(--red);box-shadow:0 0 10px 3px rgba(230,57,70,.75);animation-delay:.4s;}
+    .bulb:nth-child(3n){background:var(--green);box-shadow:0 0 10px 3px rgba(42,157,92,.75);animation-delay:.8s;}
+    .bulb:nth-child(4n){background:#7fd1ff;box-shadow:0 0 10px 3px rgba(127,209,255,.75);animation-delay:1.2s;}
+    .bulb:nth-child(5n){animation-delay:1.6s;}
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+    /* Copos */
+    .snow{position:absolute;inset:0;}
+    .flake{
+      position:absolute;top:-20px;color:#fff;opacity:.8;
+      font-size:14px;user-select:none;
+      animation:fall linear infinite;
+      text-shadow:0 0 6px rgba(255,255,255,.7);
     }
-    .brand span { color: #4fd8ff; -webkit-text-fill-color: #4fd8ff; }
-    .header-date, .header-time {
-      color: #8f9cc4;
-      font: 600 13px/1.2 "JetBrains Mono", "Courier New", monospace;
-      letter-spacing: .06em;
-      white-space: nowrap;
-    }
-    .header-date { text-align: left; }
-    .header-time { text-align: right; }
-    .header-safety-button {
-      min-height: 40px; padding: 8px 14px;
-      border: 1px solid rgba(124,124,255,.5);
-      border-radius: 8px;
-      background: rgba(24,20,48,.85);
-      color: #d9d6ff;
-      font: 700 11px/1.2 Arial, sans-serif;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background .15s, border-color .15s, transform .1s;
-    }
-    .header-safety-button:hover, .header-safety-button:focus-visible {
-      background: rgba(60,48,120,.95);
-      border-color: #4fd8ff;
-      outline: 2px solid rgba(79,216,255,.6);
-      outline-offset: 2px;
+    @keyframes fall{
+      0%{transform:translateY(-10vh) translateX(0) rotate(0deg);}
+      100%{transform:translateY(110vh) translateX(40px) rotate(360deg);}
     }
 
-    main {
-      width: min(100% - 28px, 920px);
-      margin: auto;
-      padding: 30px 18px 40px;
-    }
-    .instruction {
-      margin: -8px 0 22px;
-      color: #9aa6c8;
-      font: 13px/1.6 Arial, sans-serif;
-      max-width: 640px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .prompt {
-      margin: 0 0 8px;
-      font-size: clamp(20px, 3vw, 28px);
-      font-weight: 800;
-      letter-spacing: .02em;
-      background: linear-gradient(90deg, #ffffff, #b6a5ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .group {
-      margin: 0 auto 30px;
-      width: min(100%, 440px);
-    }
-    .group h2 {
-      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-      gap: 10px;
-      margin: 0 0 12px;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: .02em;
-    }
-    .group-badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border: 1px solid rgba(124,124,255,.45);
-      border-radius: 999px;
-      background: rgba(40,34,80,.7);
-      color: #b6a5ff;
-      font: 700 9px/1.2 Arial, sans-serif;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-    .group-badge.afterglow { border-color: rgba(79,216,255,.5); background: rgba(0,52,68,.7); color: #8ceaff; }
-    .group-badge.experimental { border-color: rgba(255,190,90,.55); background: rgba(74,48,0,.7); color: #ffcf87; }
+    header,main,footer{position:relative;z-index:2;}
 
-    .firmware-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      width: min(100%, 560px);
-      margin: 0 auto;
+    /* HEADER */
+    header{
+      padding:64px 16px 16px;
+      min-height:70px;
+      display:grid;
+      grid-template-columns:1fr auto 1fr auto;
+      align-items:center;
+      gap:12px;
+      background:linear-gradient(180deg,rgba(18,6,22,.85),rgba(18,6,22,.2));
+      border-bottom:2px solid rgba(244,201,93,.3);
     }
-    .firmware {
-      display: block;
-      width: 100%;
-      min-height: 66px;
-      margin: 0;
-      padding: 20px 14px;
-      border: 1px solid rgba(124,124,255,.25);
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(38,32,72,.85), rgba(16,14,32,.9));
-      color: #eef1ff;
-      font: 700 24px/1 "JetBrains Mono", "Courier New", monospace;
-      text-decoration: none;
-      box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.06);
-      transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+    .header-date,.header-time{
+      color:#d9c9a3;font:600 12px/1.2 JetBrains Mono,monospace;
+      letter-spacing:.08em;white-space:nowrap;
     }
-    .firmware:hover, .firmware:focus {
-      transform: translateY(-2px);
-      border-color: #4fd8ff;
-      background: linear-gradient(180deg, rgba(52,44,100,.95), rgba(20,18,42,.95));
-      box-shadow: 0 10px 26px rgba(79,216,255,.18), inset 0 1px rgba(255,255,255,.1);
-      outline: 2px solid rgba(79,216,255,.5);
-      outline-offset: 2px;
+    .header-date{text-align:left;}
+    .header-time{text-align:right;}
+    .brand{
+      font-family:"Mountains of Christmas",cursive;
+      font-weight:700;
+      font-size:clamp(28px,5vw,44px);
+      letter-spacing:.04em;
+      line-height:1;
+      color:var(--gold);
+      text-shadow:0 0 14px rgba(244,201,93,.55),0 0 30px rgba(230,57,70,.35),0 2px 3px #000;
     }
-    .firmware[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-    .firmware.detected {
-      border-color: #ffd267;
-      box-shadow: 0 0 0 2px rgba(255,210,103,.35), 0 6px 18px rgba(0,0,0,.45);
+    .brand span{color:var(--red);text-shadow:0 0 14px rgba(230,57,70,.7);}
+    .header-safety-button{
+      min-height:42px;padding:9px 14px;
+      border:1px solid rgba(244,201,93,.5);
+      border-radius:999px;
+      background:linear-gradient(180deg,rgba(42,157,92,.9),rgba(22,100,58,.95));
+      color:#fff;font:800 11px/1.2 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+      cursor:pointer;white-space:nowrap;
+      box-shadow:0 0 14px rgba(42,157,92,.5);
+      transition:transform .12s,box-shadow .15s,background .15s;
+    }
+    .header-safety-button:hover,.header-safety-button:focus-visible{
+      transform:translateY(-1px);
+      box-shadow:0 0 22px rgba(42,157,92,.85);
+      outline:2px solid var(--gold);outline-offset:2px;
     }
 
-    /* Panel de detección */
-    .detected-launch {
-      width: min(100%, 560px);
-      margin: 0 auto 22px;
-      padding: 14px;
-      border: 1px solid rgba(79,216,255,.4);
-      border-radius: 10px;
-      background: rgba(4,22,32,.85);
-      box-shadow: 0 6px 22px rgba(0,0,0,.4);
+    main{
+      width:min(100% - 28px,920px);
+      margin:auto;
+      padding:28px 16px 40px;
     }
-    .detected-launch p { margin: 0 0 10px; color: #8ceaff; font: 13px/1.45 Arial, sans-serif; }
-    .load {
-      display: block;
-      width: 100%;
-      margin: 0 auto;
-      padding: 14px 18px;
-      border: 1px solid rgba(79,216,255,.55);
-      border-radius: 10px;
-      background: linear-gradient(180deg, #06577c, #033649);
-      color: #eafcff;
-      font: 700 clamp(18px, 2.6vw, 24px)/1.3 Arial, sans-serif;
-      text-decoration: none;
-      box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px rgba(255,255,255,.1);
-      transition: transform .12s, background .15s, box-shadow .15s;
+    .instruction{
+      margin:6px auto 22px;max-width:640px;
+      color:#d3c3a5;font:13px/1.6 Nunito,sans-serif;
     }
-    .load:hover, .load:focus {
-      transform: translateY(-2px);
-      background: linear-gradient(180deg, #0887bd, #045a7a);
-      outline: 2px solid rgba(79,216,255,.6);
-      outline-offset: 2px;
-      box-shadow: 0 10px 26px rgba(79,216,255,.22);
+    .prompt{
+      margin:0 0 10px;
+      font-family:"Mountains of Christmas",cursive;
+      font-weight:700;
+      font-size:clamp(26px,4vw,40px);
+      color:var(--snow);
+      text-shadow:0 0 12px rgba(127,209,255,.5),0 0 20px rgba(244,201,93,.35);
     }
-    .load[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+    .group{width:min(100%,460px);margin:0 auto 30px;}
+    .group h2{
+      display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+      margin:0 0 12px;font-size:22px;font-weight:800;color:#fff1dc;
+      text-shadow:0 0 10px rgba(230,57,70,.4);
+    }
+    .group-badge{
+      display:inline-block;padding:4px 11px;border-radius:999px;
+      border:1px solid rgba(244,201,93,.5);
+      background:linear-gradient(180deg,rgba(184,134,42,.85),rgba(120,80,20,.9));
+      color:#ffe9b8;font:800 9px/1.2 Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    }
+    .group-badge.afterglow{
+      border-color:rgba(127,209,255,.6);
+      background:linear-gradient(180deg,rgba(30,120,160,.85),rgba(15,70,95,.9));
+      color:#d4f0ff;
+    }
+    .group-badge.experimental{
+      border-color:rgba(230,57,70,.7);
+      background:linear-gradient(180deg,rgba(230,57,70,.9),rgba(164,22,26,.95));
+      color:#ffe2e2;box-shadow:0 0 14px rgba(230,57,70,.5);
+    }
 
-    .route-note {
-      margin: 10px auto 0;
-      max-width: 620px;
-      color: #7f8bb0;
-      font: 12px/1.55 Arial, sans-serif;
+    .firmware-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;width:min(100%,560px);margin:0 auto;
+    }
+    .firmware{
+      /* botón regalo */
+      display:block;width:100%;min-height:64px;padding:19px 12px;
+      border:1px solid rgba(244,201,93,.35);
+      border-radius:12px;
+      background:
+        linear-gradient(135deg,rgba(230,57,70,.92),rgba(164,22,26,.95) 55%,rgba(120,16,20,.97));
+      color:#fff;
+      font:700 22px/1 JetBrains Mono,monospace;
+      text-decoration:none;
+      position:relative;
+      box-shadow:inset 0 1px rgba(255,255,255,.18),0 4px 0 rgba(70,10,12,.9),0 0 16px rgba(230,57,70,.35);
+      transition:transform .1s,box-shadow .15s,filter .15s;
+    }
+    /* cinta del regalo */
+    .firmware::before,.firmware::after{
+      content:"";position:absolute;background:rgba(244,201,93,.55);pointer-events:none;
+    }
+    .firmware::before{left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);}
+    .firmware::after{top:50%;left:0;right:0;height:8px;transform:translateY(-50%);}
+    .firmware span{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+    .firmware:hover,.firmware:focus{
+      transform:translateY(-3px) scale(1.02);
+      filter:brightness(1.12);
+      box-shadow:inset 0 1px rgba(255,255,255,.25),0 7px 0 rgba(70,10,12,.9),0 0 26px rgba(230,57,70,.7);
+      outline:2px solid var(--gold);outline-offset:2px;
+    }
+    .firmware[aria-disabled="true"]{opacity:.45;cursor:not-allowed;}
+    .firmware.detected{
+      border-color:var(--gold);
+      box-shadow:inset 0 1px rgba(255,255,255,.25),0 4px 0 rgba(70,10,12,.9),0 0 0 2px var(--gold),0 0 26px rgba(244,201,93,.9);
     }
 
-    footer {
-      border-top: 1px solid rgba(124,124,255,.2);
-      min-height: 42px;
-      padding: 14px 12px;
-      background: rgba(4,4,10,.85);
-      color: #8f9cc4;
-      font: 12px/1.5 "JetBrains Mono", "Courier New", monospace;
-      letter-spacing: .02em;
+    .detected-launch{
+      width:min(100%,560px);margin:0 auto 22px;padding:14px;
+      border:1px solid rgba(127,209,255,.45);border-radius:14px;
+      background:rgba(10,4,16,.9);
+      box-shadow:0 0 22px rgba(127,209,255,.2);
     }
-    .owner { color: #eef1ff; font-weight: 700; margin-bottom: 6px; letter-spacing: .05em; }
-    .credits-title { color: #b6a5ff; font-weight: 700; }
-    .credits-inline { max-width: 1500px; margin: 0 auto; }
+    .detected-launch p{margin:0 0 10px;color:#bfe8ff;font:13px/1.45 Nunito,sans-serif;}
+    .load{
+      display:block;width:100%;padding:15px 16px;border:none;border-radius:12px;
+      background:linear-gradient(180deg,#2a9d5c,#16643a);
+      color:#fff;font:900 clamp(17px,2.6vw,22px)/1.3 Nunito,sans-serif;
+      text-decoration:none;cursor:pointer;
+      box-shadow:inset 0 1px rgba(255,255,255,.25),0 5px 0 #0c3f24,0 0 20px rgba(42,157,92,.55);
+      transition:transform .1s,box-shadow .15s,filter .15s;
+    }
+    .load:hover,.load:focus{
+      transform:translateY(-2px);filter:brightness(1.12);
+      box-shadow:inset 0 1px rgba(255,255,255,.3),0 7px 0 #0c3f24,0 0 30px rgba(42,157,92,.9);
+      outline:2px solid var(--gold);outline-offset:2px;
+    }
+    .load[aria-disabled="true"]{opacity:.5;cursor:not-allowed;}
 
-    /* Panel offline cache */
-    #offline-cache-panel {
-      width: min(100%, 560px);
-      margin: 0 auto 22px;
-      padding: 13px 15px;
-      border: 1px solid rgba(124,124,255,.28);
-      border-radius: 10px;
-      background: rgba(10,10,22,.85);
-      color: #b9c2e0;
-      text-align: left;
-      font: 12px/1.45 Arial, sans-serif;
-    }
-    .offline-cache-heading {
-      display: flex; justify-content: space-between; gap: 12px;
-      margin-bottom: 8px;
-      color: #b6a5ff;
-      font: 700 11px/1.4 "JetBrains Mono", monospace;
-      letter-spacing: .06em;
-    }
-    #offline-cache-track {
-      height: 9px; overflow: hidden;
-      border-radius: 999px;
-      background: #191a30;
-    }
-    #offline-cache-fill {
-      width: 0%; height: 100%;
-      background: linear-gradient(90deg, #6a5bff, #4fd8ff);
-      transition: width .18s linear;
-    }
-    #offline-cache-status { margin-top: 8px; min-height: 17px; }
-    .offline-cache-help { margin: 8px 0 0; color: #6f7a9c; font: 11px/1.5 Arial, sans-serif; }
-    #offline-cache-update {
-      margin-top: 9px;
-      padding: 8px 14px;
-      border: 1px solid rgba(79,216,255,.5);
-      border-radius: 8px;
-      background: rgba(4,52,72,.9);
-      color: #8ceaff;
-      font: 700 11px Arial, sans-serif;
-      letter-spacing: .05em;
-      cursor: pointer;
-    }
-    #offline-cache-update:hover { background: rgba(6,84,116,.95); }
-    #offline-cache-update[hidden] { display: none; }
+    .route-note{margin:12px auto 0;max-width:620px;color:#b39d78;font:12px/1.55 Nunito,sans-serif;}
 
-    /* Dialog safety */
-    .safety-dialog-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(0,0,0,.85);
-      backdrop-filter: blur(4px);
+    footer{
+      border-top:2px solid rgba(244,201,93,.28);
+      padding:16px 12px;
+      background:rgba(6,2,8,.9);
+      color:#c8b291;font:12px/1.5 JetBrains Mono,monospace;
     }
-    .safety-dialog-backdrop.open { display: flex; }
-    .safety-dialog {
-      width: min(100%, 650px);
-      max-height: 85vh;
-      overflow: auto;
-      padding: 24px;
-      border: 1px solid rgba(124,124,255,.4);
-      border-radius: 12px;
-      background: #0a0a16;
-      color: #eef1ff;
-      text-align: left;
-      box-shadow: 0 20px 60px rgba(0,0,0,.7);
+    .owner{
+      color:var(--gold);font-family:"Mountains of Christmas",cursive;
+      font-size:20px;font-weight:700;letter-spacing:.04em;margin-bottom:6px;
+      text-shadow:0 0 12px rgba(244,201,93,.5);
     }
-    .safety-dialog h2 { margin: 0 0 14px; font: 700 22px/1.3 Arial, sans-serif; color: #b6a5ff; }
-    .safety-dialog h3 { margin: 20px 0 8px; color: #fff; font: 700 15px/1.3 Arial, sans-serif; }
-    .safety-dialog p, .safety-dialog li { color: #b9c2e0; font: 13px/1.65 Arial, sans-serif; }
-    .safety-dialog a { color: #4fd8ff; }
-    .safety-dialog .safety-warning {
-      padding: 12px 14px;
-      border-left: 3px solid #ffd267;
-      border-radius: 0 8px 8px 0;
-      background: rgba(255,210,103,.07);
-      color: #ffe9b3;
-      font: 12.5px/1.6 Arial, sans-serif;
-    }
-    .safety-dialog-close {
-      float: right;
-      padding: 7px 14px;
-      border: 1px solid rgba(124,124,255,.5);
-      border-radius: 8px;
-      background: rgba(40,34,80,.9);
-      color: #d9d6ff;
-      font: 700 11px Arial, sans-serif;
-      letter-spacing: .05em;
-      cursor: pointer;
-    }
-    .safety-dialog-close:hover { background: rgba(60,48,120,.95); }
+    .credits-title{color:#7fd1ff;font-weight:700;}
+    .credits-inline{max-width:1500px;margin:0 auto;}
 
-    @media (max-width: 520px) {
-      .firmware-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .firmware { min-height: 62px; padding: 17px 10px; font-size: 20px; }
-      header { grid-template-columns: 1fr auto auto; gap: 6px 8px; padding: 9px 11px; }
-      header .brand { grid-column: 1 / -1; grid-row: 1; font-size: 21px; }
-      .header-date { grid-column: 1; grid-row: 2; }
-      .header-time { grid-column: 2; grid-row: 2; }
-      .header-safety-button { grid-column: 3; grid-row: 2; min-height: 38px; padding: 7px 8px; font-size: 9px; }
-      footer { font-size: 11px; }
-      .safety-dialog { padding: 18px; }
+    /* Offline cache */
+    #offline-cache-panel{
+      width:min(100%,560px);margin:0 auto 22px;padding:13px 15px;
+      border:1px solid rgba(244,201,93,.3);border-radius:12px;
+      background:rgba(12,5,18,.9);color:#cbb894;text-align:left;font:12px/1.45 Nunito,sans-serif;
     }
-    @media (max-height: 650px) {
-      main { padding-top: 15px; padding-bottom: 18px; }
-      .prompt { margin-bottom: 12px; }
-      .group { margin-bottom: 18px; }
-      footer { padding-top: 9px; padding-bottom: 9px; }
+    .offline-cache-heading{
+      display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;
+      color:var(--gold);font:700 11px/1.4 JetBrains Mono,monospace;letter-spacing:.06em;
+    }
+    #offline-cache-track{height:10px;overflow:hidden;border-radius:999px;background:#241018;}
+    #offline-cache-fill{width:0%;height:100%;background:linear-gradient(90deg,#2a9d5c,#f4c95d,#e63946);transition:width .18s linear;}
+    #offline-cache-status{margin-top:8px;min-height:17px;}
+    .offline-cache-help{margin:8px 0 0;color:#a58e6b;font:11px/1.5 Nunito,sans-serif;}
+    #offline-cache-update{
+      margin-top:9px;padding:8px 14px;border-radius:8px;cursor:pointer;
+      border:1px solid rgba(127,209,255,.5);
+      background:linear-gradient(180deg,#1e78a0,#0f465f);
+      color:#e6faff;font:800 11px Nunito,sans-serif;letter-spacing:.05em;
+    }
+    #offline-cache-update:hover{filter:brightness(1.15);}
+    #offline-cache-update[hidden]{display:none;}
+
+    /* Dialog */
+    .safety-dialog-backdrop{
+      display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;
+      padding:18px;background:rgba(0,0,0,.88);backdrop-filter:blur(4px);
+    }
+    .safety-dialog-backdrop.open{display:flex;}
+    .safety-dialog{
+      width:min(100%,650px);max-height:85vh;overflow:auto;padding:24px;
+      border:2px solid var(--gold);border-radius:16px;background:#100610;
+      color:var(--cream);text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.8),0 0 40px rgba(230,57,70,.3);
+    }
+    .safety-dialog h2{margin:0 0 14px;font-family:"Mountains of Christmas",cursive;font-size:28px;color:var(--gold);}
+    .safety-dialog h3{margin:20px 0 8px;color:#fff;font:800 15px Nunito,sans-serif;}
+    .safety-dialog p,.safety-dialog li{color:#e2d4c0;font:13px/1.65 Nunito,sans-serif;}
+    .safety-dialog a{color:#7fd1ff;}
+    .safety-dialog .safety-warning{
+      padding:12px 14px;border-left:3px solid var(--red);border-radius:0 8px 8px 0;
+      background:rgba(230,57,70,.1);color:#ffdada;font:12.5px/1.6 Nunito,sans-serif;
+    }
+    .safety-dialog-close{
+      float:right;padding:7px 14px;border:none;border-radius:8px;
+      background:var(--red-deep);color:#fff;font:800 11px Nunito,sans-serif;
+      letter-spacing:.05em;cursor:pointer;
+    }
+    .safety-dialog-close:hover{filter:brightness(1.2);}
+
+    @media (max-width:520px){
+      header{grid-template-columns:1fr auto auto;padding:58px 11px 12px;gap:6px 8px;}
+      header .brand{grid-column:1/-1;grid-row:1;font-size:30px;}
+      .header-date{grid-column:1;grid-row:2;}
+      .header-time{grid-column:2;grid-row:2;}
+      .header-safety-button{grid-column:3;grid-row:2;min-height:38px;padding:7px 10px;font-size:10px;}
+      .firmware-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+      .firmware{min-height:60px;padding:16px 10px;font-size:19px;}
+      footer{font-size:11px;}
+      .safety-dialog{padding:18px;}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .bulb,.flake{animation:none;}
     }
   </style>
 </head>
 <body>
+  <div class="bg" aria-hidden="true">
+    <div class="lights"><div class="wire"></div>
+      <div class="bulbs">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      </div>
+    </div>
+    <div class="snow" id="snow"></div>
+  </div>
+
   <header>
     <span class="header-date" id="date">30/12/2026</span>
-    <span class="brand">LF<span>SEC</span> v2.0</span>
+    <span class="brand">LF<span>SEC</span> 🎄</span>
     <span class="header-time" id="clock">00:00</span>
     <button class="header-safety-button" id="safetyLogoButton" type="button" aria-haspopup="dialog" aria-controls="safetyDialog">PSN Safety</button>
   </header>
+
   <main>
-    <p class="prompt">Select Firmware Version</p>
+    <p class="prompt">Select Firmware Version 🎁</p>
     <p class="instruction">Espera a que la caché offline llegue al 100%, desconéctate de internet y elige tu versión de firmware.</p>
+
     <section id="offline-cache-panel" aria-label="Offline cache status">
-      <div class="offline-cache-heading">
-        <span>LFSEC OFFLINE CACHE</span>
-        <span id="offline-cache-percent">0%</span>
-      </div>
-      <div class="offline-cache-track" role="progressbar"
-           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-           id="offline-cache-track">
+      <div class="offline-cache-heading"><span>LFSEC OFFLINE CACHE</span><span id="offline-cache-percent">0%</span></div>
+      <div class="offline-cache-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="offline-cache-track">
         <div id="offline-cache-fill"></div>
       </div>
-      <div id="offline-cache-status" aria-live="polite">
-        Checking offline cache...
-      </div>
+      <div id="offline-cache-status" aria-live="polite">Checking offline cache...</div>
       <button id="offline-cache-update" type="button" hidden>Update Offline Cache</button>
-      <p class="offline-cache-help">Deja que el cacheado termine al 100% antes de desconectarte. Algunos engines legacy usan su propio sistema de caché. Usa Update Offline Cache solo cuando haya una actualización.</p>
+      <p class="offline-cache-help">Deja que el cacheado termine al 100% antes de desconectarte. Usa Update solo cuando haya actualización.</p>
     </section>
 
     <section class="group" aria-label="Firmware 9 to 11">
-      <h2>9.xx – 11.xx <span class="group-badge">LEGACY ROUTE</span></h2>
+      <h2>9.xx – 11.xx <span class="group-badge">Legacy Route</span></h2>
       <div class="firmware-grid">
-        <a class="firmware" href="launch/900/index.html" aria-label="Select firmware 9.00">9.00</a>
-        <a class="firmware" href="launch/903/index.html" aria-label="Select firmware 9.03">9.03</a>
-        <a class="firmware" href="launch/904/index.html" aria-label="Select firmware 9.04">9.04</a>
-        <a class="firmware" href="launch/950/index.html" aria-label="Select firmware 9.50">9.50</a>
-        <a class="firmware" href="launch/951/index.html" aria-label="Select firmware 9.51">9.51</a>
-        <a class="firmware" href="launch/960/index.html" aria-label="Select firmware 9.60">9.60</a>
-        <a class="firmware" href="launch/1000/index.html" aria-label="Select firmware 10.00">10.00</a>
-        <a class="firmware" href="launch/1001/index.html" aria-label="Select firmware 10.01">10.01</a>
-        <a class="firmware" href="launch/1050/index.html" aria-label="Select firmware 10.50">10.50</a>
-        <a class="firmware" href="launch/1070/index.html" aria-label="Select firmware 10.70">10.70</a>
-        <a class="firmware" href="launch/1071/index.html" aria-label="Select firmware 10.71">10.71</a>
-        <a class="firmware" href="launch/1100/index.html" aria-label="Select firmware 11.00">11.00</a>
-        <a class="firmware" href="launch/1102/index.html" aria-label="Select firmware 11.02">11.02</a>
-        <a class="firmware" href="launch/1150/index.html" aria-label="Select firmware 11.50">11.50</a>
-        <a class="firmware" href="launch/1152/index.html" aria-label="Select firmware 11.52">11.52</a>
+        <a class="firmware" href="launch/900/index.html" aria-label="Select firmware 9.00"><span>9.00</span></a>
+        <a class="firmware" href="launch/903/index.html" aria-label="Select firmware 9.03"><span>9.03</span></a>
+        <a class="firmware" href="launch/904/index.html" aria-label="Select firmware 9.04"><span>9.04</span></a>
+        <a class="firmware" href="launch/950/index.html" aria-label="Select firmware 9.50"><span>9.50</span></a>
+        <a class="firmware" href="launch/951/index.html" aria-label="Select firmware 9.51"><span>9.51</span></a>
+        <a class="firmware" href="launch/960/index.html" aria-label="Select firmware 9.60"><span>9.60</span></a>
+        <a class="firmware" href="launch/1000/index.html" aria-label="Select firmware 10.00"><span>10.00</span></a>
+        <a class="firmware" href="launch/1001/index.html" aria-label="Select firmware 10.01"><span>10.01</span></a>
+        <a class="firmware" href="launch/1050/index.html" aria-label="Select firmware 10.50"><span>10.50</span></a>
+        <a class="firmware" href="launch/1070/index.html" aria-label="Select firmware 10.70"><span>10.70</span></a>
+        <a class="firmware" href="launch/1071/index.html" aria-label="Select firmware 10.71"><span>10.71</span></a>
+        <a class="firmware" href="launch/1100/index.html" aria-label="Select firmware 11.00"><span>11.00</span></a>
+        <a class="firmware" href="launch/1102/index.html" aria-label="Select firmware 11.02"><span>11.02</span></a>
+        <a class="firmware" href="launch/1150/index.html" aria-label="Select firmware 11.50"><span>11.50</span></a>
+        <a class="firmware" href="launch/1152/index.html" aria-label="Select firmware 11.52"><span>11.52</span></a>
       </div>
     </section>
+
     <section class="group" aria-label="Firmware 12">
-      <h2>12.xx <span class="group-badge afterglow">AFTERGLOW</span></h2>
+      <h2>12.xx <span class="group-badge afterglow">Afterglow</span></h2>
       <div class="firmware-grid">
-        <a class="firmware" href="launch/1200/index.html" aria-label="Select firmware 12.00">12.00</a>
-        <a class="firmware" href="launch/1202/index.html" aria-label="Select firmware 12.02">12.02</a>
-        <a class="firmware" href="launch/1250/index.html" aria-label="Select firmware 12.50">12.50</a>
-        <a class="firmware" href="launch/1252/index.html" aria-label="Select firmware 12.52">12.52</a>
+        <a class="firmware" href="launch/1200/index.html" aria-label="Select firmware 12.00"><span>12.00</span></a>
+        <a class="firmware" href="launch/1202/index.html" aria-label="Select firmware 12.02"><span>12.02</span></a>
+        <a class="firmware" href="launch/1250/index.html" aria-label="Select firmware 12.50"><span>12.50</span></a>
+        <a class="firmware" href="launch/1252/index.html" aria-label="Select firmware 12.52"><span>12.52</span></a>
       </div>
     </section>
+
     <section class="group" aria-label="Firmware 13">
-      <h2>13.xx <span class="group-badge afterglow">AFTERGLOW</span></h2>
+      <h2>13.xx <span class="group-badge afterglow">Afterglow</span></h2>
       <div class="firmware-grid">
-        <a class="firmware" href="launch/1300/index.html" aria-label="Select firmware 13.00">13.00</a>
-        <a class="firmware" href="launch/1302/index.html" aria-label="Select firmware 13.02">13.02</a>
-        <a class="firmware" href="launch/1304/index.html" aria-label="Select firmware 13.04">13.04</a>
-        <a class="firmware" href="launch/1350/index.html" aria-label="Select firmware 13.50">13.50</a>
-        <a class="firmware" href="launch/1352/index.html" aria-label="Select firmware 13.52">13.52</a>
+        <a class="firmware" href="launch/1300/index.html" aria-label="Select firmware 13.00"><span>13.00</span></a>
+        <a class="firmware" href="launch/1302/index.html" aria-label="Select firmware 13.02"><span>13.02</span></a>
+        <a class="firmware" href="launch/1304/index.html" aria-label="Select firmware 13.04"><span>13.04</span></a>
+        <a class="firmware" href="launch/1350/index.html" aria-label="Select firmware 13.50"><span>13.50</span></a>
+        <a class="firmware" href="launch/1352/index.html" aria-label="Select firmware 13.52"><span>13.52</span></a>
       </div>
     </section>
+
     <section class="group" aria-label="Firmware 14">
-      <h2>14.xx <span class="group-badge experimental">NEW / EXPERIMENTAL</span></h2>
+      <h2>14.xx <span class="group-badge experimental">New / Experimental</span></h2>
       <div class="firmware-grid">
-        <a class="firmware" href="launch/1400/index.html" aria-label="Select firmware 14.00">14.00</a>
-        <a class="firmware" href="launch/1402/index.html" aria-label="Select firmware 14.02">14.02</a>
-        <a class="firmware" href="launch/1404/index.html" aria-label="Select firmware 14.04">14.04</a>
-        <a class="firmware" href="launch/1405/index.html" aria-label="Select firmware 14.05">14.05</a>
+        <a class="firmware" href="launch/1400/index.html" aria-label="Select firmware 14.00"><span>14.00</span></a>
+        <a class="firmware" href="launch/1402/index.html" aria-label="Select firmware 14.02"><span>14.02</span></a>
+        <a class="firmware" href="launch/1404/index.html" aria-label="Select firmware 14.04"><span>14.04</span></a>
+        <a class="firmware" href="launch/1405/index.html" aria-label="Select firmware 14.05"><span>14.05</span></a>
       </div>
     </section>
-    <p class="route-note">Cada botón de firmware abre su propia página de arranque LFSEC. La página solo carga la ruta de ejecución existente de ese grupo de firmware.</p>
+    <p class="route-note">Cada botón abre su propia página de arranque LFSEC y carga solo la ruta de ejecución de ese firmware.</p>
   </main>
+
   <footer>
-    <div class="owner">LFSEC — PS4 JAILBREAK GROUP</div>
+    <div class="owner">🎅 LFSEC — PS4 JAILBREAK GROUP</div>
     <div class="credits-inline"><span class="credits-title">CREDITS:</span> Remake &amp; web by @respawnzz · L-F-SEC Team</div>
   </footer>
 
-  <div class="safety-dialog-backdrop" id="safetyDialog" role="dialog"
-       aria-modal="true" aria-labelledby="safetyDialogTitle">
+  <div class="safety-dialog-backdrop" id="safetyDialog" role="dialog" aria-modal="true" aria-labelledby="safetyDialogTitle">
     <section class="safety-dialog">
       <button class="safety-dialog-close" id="safetyDialogClose" type="button">Close</button>
-      <h2 id="safetyDialogTitle">PSN Safety &amp; Privacy Guide</h2>
-      <div class="safety-warning">
-        There is no guaranteed way to stay anonymous from Sony or to prevent a ban.
-        A modified console may be detected, and neither this guide nor any setting can guarantee
-        that an account or console will remain unrestricted.
-      </div>
-
-      <h3>Reduce the risk of account or console restrictions</h3>
+      <h2 id="safetyDialogTitle">PSN Safety &amp; Privacy</h2>
+      <div class="safety-warning">No hay forma garantizada de no ser detectado por Sony ni de evitar un ban. Una consola modificada puede detectarse.</div>
+      <h3>Bajar el riesgo de restricciones</h3>
       <ul>
-        <li>If keeping your PSN account safe is your priority, do not use PSN on a jailbroken or modified console.</li>
-        <li>Keep the console offline while using jailbreak tools or homebrew. Reconnecting later does not guarantee that the console is undetectable.</li>
-        <li>Do not rely on a VPN, DNS changes, network blocks, a secondary account, or an “anonymous” setting as protection from Sony enforcement.</li>
-        <li>Never share your PSN password, recovery codes, or account details with host pages, payloads, or strangers.</li>
-        <li>Use a separate, unmodified console for normal PSN gaming if you want to keep online activity separate from homebrew use.</li>
+        <li>Si te importa tu cuenta PSN, no la uses en consola modificada.</li>
+        <li>Mantené la consola offline mientras usás jailbreak o homebrew.</li>
+        <li>No confíes en VPN, DNS ni cuentas secundarias como protección.</li>
+        <li>Nunca compartas tu contraseña ni códigos de recuperación.</li>
+        <li>Usá otra consola sin modificar para PSN normal.</li>
       </ul>
-
-      <h3>Before using PlayStation Network</h3>
-      <p>Understand that going online with a modified system carries risk. There is no reliable test that can certify a jailbroken console as clean or undetectable. Check Sony’s current rules and account-enforcement information.</p>
-      <p><a href="https://www.playstation.com/support/account/suspensions-psn/" target="_blank" rel="noopener noreferrer">Official PlayStation suspension information</a></p>
+      <h3>Antes de usar PSN</h3>
+      <p>Entendé que ir online con sistema modificado tiene riesgo. No hay test que certifique una consola como limpia.</p>
+      <p><a href="https://www.playstation.com/support/account/suspensions-psn/" target="_blank" rel="noopener noreferrer">Info oficial de suspensiones</a></p>
     </section>
   </div>
 
   <script>
     (function () {
-      function updateClock() {
-        var now = new Date();
-        var day = now.getDate();
-        var month = now.getMonth() + 1;
-        var year = now.getFullYear();
-        var hours = now.getHours();
-        var minutes = now.getMinutes();
-        document.getElementById('date').textContent =
-          (day < 10 ? '0' : '') + day + '/' + (month < 10 ? '0' : '') + month + '/' + year;
-        document.getElementById('clock').textContent =
-          (hours < 10 ? '0' : '') + hours + ':' + (minutes < 10 ? '0' : '') + minutes;
+      var snow = document.getElementById('snow');
+      for (var i = 0; i < 34; i++) {
+        var f = document.createElement('div');
+        f.className = 'flake';
+        f.textContent = Math.random() > .5 ? '❄' : '✻';
+        f.style.left = (Math.random() * 100) + '%';
+        f.style.fontSize = (8 + Math.random() * 14) + 'px';
+        f.style.animationDuration = (6 + Math.random() * 10) + 's';
+        f.style.animationDelay = (Math.random() * 10) + 's';
+        f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+        snow.appendChild(f);
       }
 
+      function updateClock() {
+        var now = new Date(), d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
+        var h = now.getHours(), mi = now.getMinutes();
+        document.getElementById('date').textContent =
+          (d < 10 ? '0' : '') + d + '/' + (m < 10 ? '0' : '') + m + '/' + y;
+        document.getElementById('clock').textContent =
+          (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+      }
       var safetyDialog = document.getElementById('safetyDialog');
       document.getElementById('safetyLogoButton').addEventListener('click', function () {
         safetyDialog.classList.add('open');
@@ -472,181 +445,87 @@
         safetyDialog.classList.remove('open');
         document.getElementById('safetyLogoButton').focus();
       });
-      safetyDialog.addEventListener('click', function (event) {
-        if (event.target === safetyDialog) {
-          safetyDialog.classList.remove('open');
-          document.getElementById('safetyLogoButton').focus();
-        }
+      safetyDialog.addEventListener('click', function (e) {
+        if (e.target === safetyDialog) { safetyDialog.classList.remove('open'); document.getElementById('safetyLogoButton').focus(); }
       });
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') safetyDialog.classList.remove('open');
-      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') safetyDialog.classList.remove('open'); });
 
       (function () {
         var appCache = window.applicationCache;
-        var fill = document.getElementById('offline-cache-fill');
-        var percent = document.getElementById('offline-cache-percent');
-        var status = document.getElementById('offline-cache-status');
-        var track = document.getElementById('offline-cache-track');
-        var updateButton = document.getElementById('offline-cache-update');
-
+        var fill = document.getElementById('offline-cache-fill'),
+            percent = document.getElementById('offline-cache-percent'),
+            status = document.getElementById('offline-cache-status'),
+            track = document.getElementById('offline-cache-track'),
+            updateButton = document.getElementById('offline-cache-update');
         if (!fill || !percent || !status || !track) return;
-
-        function progress(value) {
-          value = Math.max(0, Math.min(100, value));
-          fill.style.width = value + '%';
-          percent.textContent = Math.round(value) + '%';
-          track.setAttribute('aria-valuenow', String(Math.round(value)));
-          setFirmwareButtonsReady(true);
-          if (typeof window.aetherhenUpdateDetectedButton === 'function') {
-            window.aetherhenUpdateDetectedButton(value, appCache ? appCache.status : -1);
-          }
+        function progress(v) {
+          v = Math.max(0, Math.min(100, v));
+          fill.style.width = v + '%';
+          percent.textContent = Math.round(v) + '%';
+          track.setAttribute('aria-valuenow', String(Math.round(v)));
+          if (typeof window.aetherhenUpdateDetectedButton === 'function') window.aetherhenUpdateDetectedButton(v, appCache ? appCache.status : -1);
         }
-
-        function message(value) { status.textContent = value; }
-
-        function setFirmwareButtonsReady(ready) {
-          var links = document.getElementsByTagName('a');
-          var i, className;
-          for (i = 0; i < links.length; i++) {
-            className = ' ' + (links[i].className || '') + ' ';
-            if (className.indexOf(' firmware ') >= 0) {
-              links[i].setAttribute('aria-disabled', ready ? 'false' : 'true');
-            }
-          }
-        }
-
-        setFirmwareButtonsReady(true);
-
-        if (!appCache) {
-          message('Application Cache is not supported by this browser.');
-          return;
-        }
-
-        appCache.addEventListener('checking', function () {
-          progress(0); message('Checking for an offline-cache update...');
+        function message(v) { status.textContent = v; }
+        if (!appCache) { message('Application Cache no soportado por este navegador.'); return; }
+        appCache.addEventListener('checking', function () { progress(0); message('Buscando actualización de caché...'); }, false);
+        appCache.addEventListener('downloading', function () { progress(0); message('Descargando rutas LFSEC...'); }, false);
+        appCache.addEventListener('progress', function (e) {
+          var l = e.loaded || 0, t = e.total || 0;
+          if (t > 0) { progress((l / t) * 100); message('Cacheando: ' + l + ' / ' + t); }
+          else message('Procesados: ' + l);
         }, false);
-        appCache.addEventListener('downloading', function () {
-          progress(0); message('Downloading LFSEC route files for offline use...');
-        }, false);
-        appCache.addEventListener('progress', function (event) {
-          var loaded = event.loaded || 0, total = event.total || 0;
-          if (total > 0) {
-            progress((loaded / total) * 100);
-            message('Caching files: ' + loaded + ' / ' + total);
-          } else {
-            message('Caching files: ' + loaded + ' processed');
-          }
-        }, false);
-        appCache.addEventListener('cached', function () {
-          progress(100); message('Ready for offline use. LFSEC route cache created.');
-          updateButton.hidden = true;
-        }, false);
-        appCache.addEventListener('noupdate', function () {
-          progress(100); message('Offline cache is up to date.');
-          updateButton.hidden = true;
-        }, false);
-        appCache.addEventListener('updateready', function () {
-          progress(100); message('An update is available. Select Update Offline Cache to apply it.');
-          updateButton.hidden = false;
-        }, false);
-        appCache.addEventListener('error', function () {
-          message('Offline-cache update failed. Check the manifest, paths and server MIME type.');
-        }, false);
-        appCache.addEventListener('obsolete', function () {
-          progress(0); message('The offline-cache manifest is obsolete or unavailable.');
-        }, false);
-
+        appCache.addEventListener('cached', function () { progress(100); message('Listo offline. Caché LFSEC creada.'); updateButton.hidden = true; }, false);
+        appCache.addEventListener('noupdate', function () { progress(100); message('Caché al día.'); updateButton.hidden = true; }, false);
+        appCache.addEventListener('updateready', function () { progress(100); message('Actualización disponible. Usá Update.'); updateButton.hidden = false; }, false);
+        appCache.addEventListener('error', function () { message('Falló la caché. Revisá manifest y MIME.'); }, false);
+        appCache.addEventListener('obsolete', function () { progress(0); message('Manifest obsoleto.'); }, false);
         updateButton.addEventListener('click', function () {
-          try {
-            if (appCache.status === appCache.UPDATEREADY) appCache.swapCache();
-            window.location.reload();
-          } catch (e) {
-            message('Could not apply the update. Please reload the page manually.');
-          }
+          try { if (appCache.status === appCache.UPDATEREADY) appCache.swapCache(); window.location.reload(); }
+          catch (err) { message('No se pudo actualizar. Recargá manualmente.'); }
         }, false);
-
-        if (appCache.status === appCache.IDLE) {
-          progress(100); message('Offline cache is active. Checking for updates when online.');
-        } else if (appCache.status === appCache.UPDATEREADY) {
-          progress(100); message('An update is available. Select Update Offline Cache to apply it.');
-          updateButton.hidden = false;
-        } else if (appCache.status === appCache.CHECKING) {
-          message('Checking for an offline-cache update...');
-        } else if (appCache.status === appCache.DOWNLOADING) {
-          message('Downloading LFSEC route files for offline use...');
-        } else if (appCache.status === appCache.UNCACHED) {
-          progress(0); message('Offline cache has not been created yet.');
-        }
+        if (appCache.status === appCache.IDLE) { progress(100); message('Caché activa.'); }
+        else if (appCache.status === appCache.UPDATEREADY) { progress(100); message('Actualización disponible.'); updateButton.hidden = false; }
+        else if (appCache.status === appCache.UNCACHED) { progress(0); message('Caché no creada aún.'); }
       }());
 
-      updateClock();
-      window.setInterval(updateClock, 1000);
+      updateClock(); window.setInterval(updateClock, 1000);
     }());
   </script>
 
-  <script type="text/javascript">
+  <script>
   (function () {
     "use strict";
-
     function detectFirmware() {
-      var ua = navigator.userAgent || "";
-      var match = ua.match(/PlayStation 4\s+([0-9]+\.[0-9]+)/i);
-      return match ? match[1] : null;
+      var m = (navigator.userAgent || "").match(/PlayStation 4\s+([0-9]+\.[0-9]+)/i);
+      return m ? m[1] : null;
     }
-
-    function findManualRoute(version) {
+    function findManualRoute(v) {
       var links = document.getElementsByTagName("a"), i;
-      for (i = 0; i < links.length; i++) {
-        if ((links[i].getAttribute("aria-label") || "") === "Select firmware " + version) {
-          return links[i];
-        }
-      }
+      for (i = 0; i < links.length; i++) if ((links[i].getAttribute("aria-label") || "") === "Select firmware " + v) return links[i];
       return null;
     }
-
-    var firmware = detectFirmware();
-    var firmwareLink = firmware ? findManualRoute(firmware) : null;
+    var firmware = detectFirmware(), firmwareLink = firmware ? findManualRoute(firmware) : null;
     if (!firmwareLink) return;
-
     firmwareLink.className += " detected";
-
     var cachePanel = document.getElementById("offline-cache-panel");
-    var panel = document.createElement("section");
-    var message = document.createElement("p");
-    var start = document.createElement("a");
-    var ready = document.createElement("p");
-
-    panel.className = "detected-launch";
-    panel.setAttribute("aria-live", "polite");
-    message.appendChild(document.createTextNode("PS4 firmware " + firmware + " detected."));
-    start.className = "load";
-    start.href = firmwareLink.href;
-    start.appendChild(document.createTextNode("Start LFSEC for your PS4 (v" + firmware + ")"));
-    ready.appendChild(document.createTextNode("Waiting for the offline cache to reach 100%."));
-    panel.appendChild(message);
-    panel.appendChild(start);
-    panel.appendChild(ready);
-
-    if (cachePanel && cachePanel.parentNode) {
-      cachePanel.parentNode.insertBefore(panel, cachePanel.nextSibling);
-    }
-
+    var panel = document.createElement("section"), message = document.createElement("p"), start = document.createElement("a"), ready = document.createElement("p");
+    panel.className = "detected-launch"; panel.setAttribute("aria-live", "polite");
+    message.appendChild(document.createTextNode("PS4 firmware " + firmware + " detectado."));
+    start.className = "load"; start.href = firmwareLink.href;
+    start.appendChild(document.createTextNode("🎮 Start LFSEC (v" + firmware + ")"));
+    ready.appendChild(document.createTextNode("Esperando caché al 100%."));
+    panel.appendChild(message); panel.appendChild(start); panel.appendChild(ready);
+    if (cachePanel && cachePanel.parentNode) cachePanel.parentNode.insertBefore(panel, cachePanel.nextSibling);
     window.aetherhenUpdateDetectedButton = function (percent, cacheStatus) {
-      var cache = window.applicationCache;
+      var c = window.applicationCache;
       start.setAttribute("aria-disabled", "false");
-      ready.textContent = (cache && cacheStatus === cache.IDLE && percent >= 100)
-        ? "Offline cache ready. You can start the detected firmware route."
-        : "The offline cache is not confirmed ready. You can still start; an internet connection may be required.";
+      ready.textContent = (c && cacheStatus === c.IDLE && percent >= 100)
+        ? "Caché lista. Podés iniciar la ruta detectada."
+        : "Caché no confirmada. Podés iniciar igual; quizá requiera internet.";
     };
-
-    var percentText = document.getElementById("offline-cache-percent");
-    window.aetherhenUpdateDetectedButton(
-      percentText ? parseInt(percentText.textContent, 10) || 0 : 0,
-      window.applicationCache ? window.applicationCache.status : -1
-    );
+    var pt = document.getElementById("offline-cache-percent");
+    window.aetherhenUpdateDetectedButton(pt ? parseInt(pt.textContent, 10) || 0 : 0, window.applicationCache ? window.applicationCache.status : -1);
   }());
   </script>
 </body>
 </html>
-
