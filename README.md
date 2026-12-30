@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="AETHERHEN Logo" width="220">
+  <img src="assets/logo.png" alt="LFSEC Logo" width="220">
 </p>
 
-<h1 align="center">AETHERHEN v1.5.1</h1>
+<h1 align="center">LFSEC-JB-ALL</h1>
 
 <p align="center">
   A browser-based host package for PlayStation 4 consoles supporting firmware versions <strong>9.00 through 14.05</strong>, featuring an automatic firmware router and a unified dark user interface.
@@ -74,3 +74,13 @@ This project incorporates work from several open-source contributors:
 * **Payloads** (`GoldHEN` by SiSTRo & `ps4-hen`) — Subject to their respective third-party terms
 
 Because AGPL-3.0 components are bundled, the combined distribution is governed by the **AGPL-3.0** license. Check `THIRD_PARTY.md` for full details.
+
+---
+
+<p align="center">
+  <strong>LFSEC-JB-ALL</strong>
+</p>
+
+<p align="center">
+  Maintained by LFSEC
+</p>
