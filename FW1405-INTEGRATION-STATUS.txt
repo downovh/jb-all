@@ -1,0 +1,28 @@
+AETHERHEN v1.5.1 — FW 14.05 INTEGRATION STATUS
+
+The dedicated firmware 14.05 route is included at ./fw1405/index.html and
+remains registered as a separate route. The route now uses the supplied
+mansoor0x/exlpo source files: index.html, rpc_worker.js, and goldhen.bin.
+The original page markup and runtime are retained, with an AETHERHEN
+Application Cache manifest reference added to the HTML element.
+
+The previous route-specific companion files are no longer used and have been
+removed from fw1405/. The supplied netlify-hud.js is not
+referenced by the upstream index.html and is not required by the route.
+
+OFFLINE CACHE
+- The root Application Cache manifest includes the fw1405 route assets.
+- The local host now serves .appcache files as text/cache-manifest.
+- This is a static/configuration validation only; actual PS4 cache completion
+  and offline reload still require testing on the target console and host.
+
+VALIDATION LIMITS
+- Archive integrity, manifest consistency, local route files, and static
+  resource references can be checked locally.
+- No physical PS4 14.05 console test was performed.
+- The screenshot supplied with the report shows the browser's "page is not
+  responding" dialog. The two uploaded screenshots are byte-identical, so
+  they do not provide two separate error states or an AppCache failure screen.
+- The browser hang cannot be diagnosed conclusively from that screenshot
+  alone. A console log or a distinct error screenshot is required to isolate
+  the cause without changing the upstream runtime speculatively.
